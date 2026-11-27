@@ -10,7 +10,7 @@ class ProductForm(forms.ModelForm):
         model = Product
 
         fields = [
-            "name",            
+            "name",
             "description",
             "short_description",
             "image",
@@ -21,6 +21,7 @@ class ProductForm(forms.ModelForm):
             "price",
             "stock",
             "featured",
+            "has_color_options",
             "category",
         ]
 
@@ -39,9 +40,6 @@ class ProductForm(forms.ModelForm):
             ),
 
         }
-
-
-
 
 
 class ProductImageForm(forms.ModelForm):

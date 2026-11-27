@@ -19,11 +19,13 @@ class ProductAdmin(admin.ModelAdmin):
         "price",
         "stock",
         "featured",
+        "has_color_options",
     )
 
     list_filter = (
         "category",
         "featured",
+        "has_color_options",
     )
 
     search_fields = (
@@ -53,7 +55,7 @@ class ProductAdmin(admin.ModelAdmin):
             "fields": ("sku", "material", "size", "weight")
         }),
         ("Cena a sklad", {
-            "fields": ("price", "stock", "featured")
+            "fields": ("price", "stock", "featured", "has_color_options")
         }),
         ("Kategória", {
             "fields": ("category",)
@@ -103,3 +105,9 @@ class ProductAdmin(admin.ModelAdmin):
         """, cloud_name=cloud_name)
 
     video_upload_widget.short_description = "Nahrať video cez Cloudinary"
+
+
+@admin.register(Category)
+class CategoryAdmin(admin.ModelAdmin):
+    list_display = ("name", "slug")
+    prepopulated_fields = {"slug": ("name",)}
