@@ -56,7 +56,7 @@ class Order(models.Model):
     note = models.TextField(blank=True)
 
     payment_method = models.CharField(max_length=50, default="Stripe")
-    
+
     # Doprava
     shipping_method = models.ForeignKey(
         "ShippingMethod",
@@ -99,6 +99,8 @@ class OrderItem(models.Model):
 
     quantity = models.PositiveIntegerField(default=1)
     price = models.DecimalField(max_digits=10, decimal_places=2)
+    color = models.CharField(max_length=50, blank=True, default="")
+    finish = models.CharField(max_length=50, blank=True, default="")
 
     def get_total(self):
         return self.quantity * self.price

@@ -4,7 +4,6 @@ from django.contrib.auth.decorators import login_required
 from django.contrib.admin.views.decorators import staff_member_required
 from django.http import HttpResponse
 from django.views.decorators.csrf import csrf_exempt
-from django.core.mail import send_mail, EmailMultiAlternatives
 from django.template.loader import render_to_string
 from django.urls import reverse
 from cart.views import get_cart_data
@@ -17,12 +16,10 @@ import os
 from django.utils import timezone
 
 from .models import Order, OrderItem, ShippingMethod
-from .invoice import generate_invoice, generate_invoice_bytes
-from products.models import Product
+from .invoice import generate_invoice
 
 
 stripe.api_key = settings.STRIPE_SECRET_KEY
-
 
 
 # ==================================================
@@ -36,32 +33,27 @@ def checkout(request):
     if not cart:
         return redirect("cart_detail")
 
-    products = []
-    subtotal = 0
+    cart_data = get_cart_data(request)
+    products = cart_data["cart_items"]
+    subtotal = cart_data["cart_total"]
 
-    for product_id, qty in cart.items():
-        product = get_object_or_404(Product, id=product_id)
-
+    for item in products:
+        product = item["product"]
+        qty = item["quantity"]
         if qty > product.stock:
             return render(
                 request,
                 "cart/cart_detail.html",
                 {
                     "error": f"Only {product.stock} pieces available for {product.name}",
-                    **get_cart_data(request)
+                    **cart_data,
                 }
             )
 
-        subtotal += product.price * qty
-        products.append({
-            "product": product,
-            "qty": qty
-        })
-
     shipping_methods = ShippingMethod.objects.filter(is_active=True)
-    
+
     if request.method == "POST":
-        
+
         # DOPRAVA JE POVINNÁ!
         shipping_id = request.POST.get("shipping_method")
         if not shipping_id:
@@ -73,18 +65,18 @@ def checkout(request):
                 "items": products,
                 "shipping_methods": shipping_methods,
             })
-        
+
         shipping_price = Decimal("0")
         if shipping_id:
             try:
                 shipping = ShippingMethod.objects.get(id=shipping_id)
                 shipping_price = shipping.price
-            except:
+            except ShippingMethod.DoesNotExist:
                 pass
 
         # Kontrola relay pointu pre Mondial Relay Point Relais (3) a Chronopost Shop to Shop (1)
-        if shipping_id in ['1', '3']:
-            relay_point = request.POST.get("relay_point", "").strip()
+        relay_point = request.POST.get("relay_point", "").strip()
+        if shipping_id in ["1", "3"]:
             if not relay_point:
                 return render(request, "orders/checkout.html", {
                     "error": "Veuillez entrer l'ID du point relais.",
@@ -104,15 +96,13 @@ def checkout(request):
             status="pending",
             created__gte=timezone.now() - timezone.timedelta(minutes=5)
         ).first()
-        
+
         if existing:
-            # Ak existuje pending objednávka s rovnakou sumou, použijeme ju
             request.session["last_order_id"] = existing.id
             if payment_method == "bank_transfer":
                 request.session["cart"] = {}
                 return redirect("payment_success")
             else:
-                # Pre kartu - vytvoríme novú Stripe session pre existujúcu objednávku
                 session = stripe.checkout.Session.create(
                     customer_email=existing.email,
                     payment_method_types=["card"],
@@ -143,6 +133,7 @@ def checkout(request):
             country=request.POST.get("country"),
             phone=request.POST.get("phone", ""),
             postal_code=request.POST.get("postal_code", ""),
+            relay_point=relay_point,
             note=request.POST.get("note", ""),
             shipping_method_id=shipping_id if shipping_id else None,
             shipping_price=shipping_price,
@@ -155,8 +146,10 @@ def checkout(request):
             OrderItem.objects.create(
                 order=order,
                 product=item["product"],
-                quantity=item["qty"],
-                price=item["product"].price
+                quantity=item["quantity"],
+                price=item["product"].price,
+                color=item.get("color", ""),
+                finish=item.get("finish", ""),
             )
 
         request.session["last_order_id"] = order.id
@@ -164,7 +157,7 @@ def checkout(request):
         # Posli email zakaznikovi hned po vytvoreni objednavky
         try:
             send_order_email(order, f"Velvet Creature - Order #{order.order_number}", "emails/custom_order_received.html")
-        except:
+        except Exception:
             pass
 
         # BANKOVÝ PREVOD
@@ -217,6 +210,8 @@ def checkout(request):
             "shipping_methods": shipping_methods,
         }
     )
+
+
 # ==================================================
 # USER ORDERS
 # ==================================================
@@ -320,7 +315,7 @@ def payment_success(request):
                     "subject": f"Velvet Creature - Order #{order.order_number}",
                     "html": html_message,
                 })
-                
+
                 # Admin notifikácia
                 resend.Emails.send({
                     "from": "Velvet Creature <onboarding@resend.dev>",
@@ -339,7 +334,7 @@ def payment_success(request):
                     <p><a href="https://www.velvetcreature.fr/fr/orders/admin/">Voir les commandes</a></p>
                     """,
                 })
-            except:
+            except Exception:
                 pass
 
         except Order.DoesNotExist:
@@ -373,23 +368,20 @@ def stripe_webhook(request):
         order_id = session["metadata"]["order_id"]
         try:
             order = Order.objects.get(id=order_id)
-            
-            # Ochrana proti duplicitnému spracovaniu
+
             if order.status == "paid":
                 return HttpResponse(status=200)
-            
+
             order.status = "paid"
-            
-            # Uprav sklad len ak ešte nebol upravený
+
             if not order.stock_updated:
                 for item in order.items.all():
                     item.product.stock -= item.quantity
                     item.product.save()
                 order.stock_updated = True
-                
+
             order.save()
-            
-            # Odoslať email zákazníkovi
+
             try:
                 html_message = render_to_string("emails/order_confirmation.html", {"order": order})
                 resend.api_key = os.getenv("RESEND_API_KEY")
@@ -399,9 +391,9 @@ def stripe_webhook(request):
                     "subject": f"Velvet Creature - Order #{order.order_number}",
                     "html": html_message,
                 })
-            except:
+            except Exception:
                 pass
-                
+
         except Order.DoesNotExist:
             pass
 

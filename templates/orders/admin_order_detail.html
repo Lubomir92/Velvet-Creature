@@ -69,6 +69,29 @@ Products
 {{ item.product.name }}
 </strong>
 
+{% if item.color or item.finish %}
+<br>
+<span style="color:#d4af37;">
+    {% if item.finish == 'open_frame' %}
+        Finish: Transparent / Open frame
+    {% elif item.finish == 'with_background' %}
+        Finish: With background
+    {% endif %}
+    {% if item.color %}
+        {% if item.finish %} | {% endif %}
+        Color:
+        {% if item.color == 'ruzova' %}Ružová (Rose)
+        {% elif item.color == 'cervena' %}Červená (Rouge)
+        {% elif item.color == 'cierna' %}Čierna (Noir)
+        {% elif item.color == 'seda' %}Sivá (Gris)
+        {% elif item.color == 'biela' %}Biela (Blanc)
+        {% elif item.color == 'zelena' %}Zelená (Vert)
+        {% elif item.color == 'oranzova' %}Oranžová (Orange)
+        {% else %}{{ item.color }}{% endif %}
+    {% endif %}
+</span>
+{% endif %}
+
 <br>
 
 Quantity:

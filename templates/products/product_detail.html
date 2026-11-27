@@ -51,20 +51,20 @@
 
                 {% endif %}
 
-        {% if product.video_url %}
-<div class="product-video" style="margin-top: 20px; display: flex; justify-content: center;">
-    <video controls style="
-        width: 70%;
-        max-width: 400px;
-        border-radius: 12px;
-        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
-        display: block;
-    ">
-        <source src="{{ product.video_url }}" type="video/mp4">
-        Váš prehliadač nepodporuje video.
-    </video>
-</div>
-{% endif %}
+                {% if product.video_url %}
+                <div class="product-video" style="margin-top: 20px; display: flex; justify-content: center;">
+                    <video controls style="
+                        width: 70%;
+                        max-width: 400px;
+                        border-radius: 12px;
+                        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+                        display: block;
+                    ">
+                        <source src="{{ product.video_url }}" type="video/mp4">
+                        Váš prehliadač nepodporuje video.
+                    </video>
+                </div>
+                {% endif %}
 
 
 
@@ -138,37 +138,35 @@
 
 
 
-            
+
+            <div class="product-title-row">
 
 
-   <div class="product-title-row">
+                <h1>
+                    {{ product.name }}
+                </h1>
 
 
-    <h1>
-        {{ product.name }}
-    </h1>
+                {% if user.is_authenticated %}
 
 
-    {% if user.is_authenticated %}
+                <a href="#"
+                   class="wishlist-btn product-wishlist"
+                   onclick="toggleWishlist(event, {{ product.id }})">
 
 
-    <a href="#"
-       class="wishlist-btn product-wishlist"
-       onclick="toggleWishlist(event, {{ product.id }})">
+                    <img src="{% static 'icons/pumpkin.svg' %}"
+                         id="wishlist-icon-{{ product.id }}"
+                         class="wishlist-icon">
 
 
-        <img src="{% static 'icons/pumpkin.svg' %}"
-             id="wishlist-icon-{{ product.id }}"
-             class="wishlist-icon">
+                </a>
 
 
-    </a>
+                {% endif %}
 
 
-    {% endif %}
-
-
-</div>
+            </div>
 
 
 
@@ -179,24 +177,24 @@
             </p>
             {% if product.stock > 0 %}
 
-<div class="stock-status available">
+            <div class="stock-status available">
 
-    🎃 {% if LANGUAGE_CODE == 'fr' %}Disponible{% elif LANGUAGE_CODE == 'sk' %}Dostupné{% else %}Available{% endif %}
+                🎃 {% if LANGUAGE_CODE == 'fr' %}Disponible{% elif LANGUAGE_CODE == 'sk' %}Dostupné{% else %}Available{% endif %}
 
-</div>
-
-
-{% else %}
+            </div>
 
 
-<div class="stock-status sold">
-
-    {% if LANGUAGE_CODE == 'fr' %}Épuisé{% elif LANGUAGE_CODE == 'sk' %}Vypredané{% else %}Sold out{% endif %}
-
-</div>
+            {% else %}
 
 
-{% endif %}
+            <div class="stock-status sold">
+
+                {% if LANGUAGE_CODE == 'fr' %}Épuisé{% elif LANGUAGE_CODE == 'sk' %}Vypredané{% else %}Sold out{% endif %}
+
+            </div>
+
+
+            {% endif %}
 
 
 
@@ -301,6 +299,49 @@
 
 
 
+            {% if product.has_color_options %}
+            <div class="color-selection-box" style="margin: 20px 0; background: rgba(255,255,255,0.03); padding: 15px; border-radius: 10px; border: 1px solid rgba(212,175,55,0.3);">
+                <label style="display: block; font-weight: bold; margin-bottom: 8px; color: #d4af37;">
+                    {% if LANGUAGE_CODE == 'fr' %}Couleur{% elif LANGUAGE_CODE == 'sk' %}Farba{% else %}Color{% endif %}:
+                </label>
+
+                <div class="color-options" style="display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 15px;">
+                    <button type="button" class="color-btn" data-color="ruzova" onclick="selectColor('ruzova')" style="padding: 6px 14px; border-radius: 20px; border: 1px solid #555; background: #222; color: #fff; cursor: pointer;">
+                        {% if LANGUAGE_CODE == 'fr' %}Rose{% elif LANGUAGE_CODE == 'sk' %}Ružová{% else %}Pink{% endif %}
+                    </button>
+                    <button type="button" class="color-btn" data-color="cervena" onclick="selectColor('cervena')" style="padding: 6px 14px; border-radius: 20px; border: 1px solid #555; background: #222; color: #fff; cursor: pointer;">
+                        {% if LANGUAGE_CODE == 'fr' %}Rouge{% elif LANGUAGE_CODE == 'sk' %}Červená{% else %}Red{% endif %}
+                    </button>
+                    <button type="button" class="color-btn" data-color="cierna" onclick="selectColor('cierna')" style="padding: 6px 14px; border-radius: 20px; border: 1px solid #555; background: #222; color: #fff; cursor: pointer;">
+                        {% if LANGUAGE_CODE == 'fr' %}Noir{% elif LANGUAGE_CODE == 'sk' %}Čierna{% else %}Black{% endif %}
+                    </button>
+                    <button type="button" class="color-btn" data-color="seda" onclick="selectColor('seda')" style="padding: 6px 14px; border-radius: 20px; border: 1px solid #555; background: #222; color: #fff; cursor: pointer;">
+                        {% if LANGUAGE_CODE == 'fr' %}Gris{% elif LANGUAGE_CODE == 'sk' %}Sivá{% else %}Grey{% endif %}
+                    </button>
+                    <button type="button" class="color-btn" data-color="biela" onclick="selectColor('biela')" style="padding: 6px 14px; border-radius: 20px; border: 1px solid #555; background: #222; color: #fff; cursor: pointer;">
+                        {% if LANGUAGE_CODE == 'fr' %}Blanc{% elif LANGUAGE_CODE == 'sk' %}Biela{% else %}White{% endif %}
+                    </button>
+                    <button type="button" class="color-btn" data-color="zelena" onclick="selectColor('zelena')" style="padding: 6px 14px; border-radius: 20px; border: 1px solid #555; background: #222; color: #fff; cursor: pointer;">
+                        {% if LANGUAGE_CODE == 'fr' %}Vert{% elif LANGUAGE_CODE == 'sk' %}Zelená{% else %}Green{% endif %}
+                    </button>
+                    <button type="button" class="color-btn" data-color="oranzova" onclick="selectColor('oranzova')" style="padding: 6px 14px; border-radius: 20px; border: 1px solid #555; background: #222; color: #fff; cursor: pointer;">
+                        {% if LANGUAGE_CODE == 'fr' %}Orange{% elif LANGUAGE_CODE == 'sk' %}Oranžová{% else %}Orange{% endif %}
+                    </button>
+                </div>
+
+                <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; color: #ddd;">
+                    <input type="checkbox" id="transparent-finish" onchange="toggleTransparent(this)" style="accent-color: #d4af37;">
+                    <span>
+                        {% if LANGUAGE_CODE == 'fr' %}Sans fond (cadre ouvert / transparent){% elif LANGUAGE_CODE == 'sk' %}Bez pozadia (priehľadný / otvorený rám){% else %}No background (open / transparent frame){% endif %}
+                    </span>
+                </label>
+            </div>
+            {% endif %}
+
+
+
+
+
 
 
             <!-- ACTIONS -->
@@ -313,7 +354,7 @@
                 <button
                     type="button"
                     class="btn-primary"
-                    onclick="addToCart({{ product.id }}); return false;"
+                    onclick="{% if product.has_color_options %}addToCartCustom({{ product.id }});{% else %}addToCart({{ product.id }});{% endif %} return false;"
                 >
 
                     {% if LANGUAGE_CODE == 'fr' %}Ajouter au panier{% elif LANGUAGE_CODE == 'sk' %}Pridať do košíka{% else %}Add to cart{% endif %} 🛒
@@ -357,7 +398,7 @@
 
 
 <!-- =========================
-     IMAGE SWITCH SCRIPT
+     IMAGE & VARIANT SCRIPTS
 ========================== -->
 
 
@@ -374,6 +415,45 @@ function changeImage(url){
 
 }
 
+
+{% if product.has_color_options %}
+let selectedColor = "ruzova";
+let isTransparent = false;
+
+function selectColor(color) {
+    selectedColor = color;
+    document.querySelectorAll(".color-btn").forEach(btn => {
+        const active = btn.dataset.color === color;
+        btn.style.borderColor = active ? "#d4af37" : "#555";
+        btn.style.background = active ? "#d4af37" : "#222";
+        btn.style.color = active ? "#000" : "#fff";
+    });
+}
+
+function toggleTransparent(chk) {
+    isTransparent = chk.checked;
+}
+
+function addToCartCustom(productId) {
+    const finish = isTransparent ? "open_frame" : "with_background";
+    fetch(`/cart/add/${productId}/?color=${encodeURIComponent(selectedColor)}&finish=${encodeURIComponent(finish)}`)
+        .then(res => res.json())
+        .then(data => {
+            if (data.success) {
+                if (typeof updateCartBadge === "function") {
+                    updateCartBadge(data.cart_count, data.cart_total);
+                }
+                location.reload();
+            } else if (data.message) {
+                alert(data.message);
+            }
+        });
+}
+
+document.addEventListener("DOMContentLoaded", function () {
+    selectColor("ruzova");
+});
+{% endif %}
 
 
 </script>

@@ -1,6 +1,5 @@
 from reportlab.pdfgen import canvas
 from reportlab.lib.pagesizes import A4
-from reportlab.lib.units import mm
 from reportlab.lib.colors import HexColor
 from reportlab.lib.utils import ImageReader
 from reportlab.pdfbase import pdfmetrics
@@ -12,22 +11,49 @@ from io import BytesIO
 import os
 
 # Farby Velvet Creature
-GOLD = HexColor('#d4af37')
-BLACK = HexColor('#0a0a0a')
-WHITE = HexColor('#ffffff')
-GREY = HexColor('#8a8a7a')
+GOLD = HexColor("#d4af37")
+BLACK = HexColor("#0a0a0a")
+WHITE = HexColor("#ffffff")
+GREY = HexColor("#8a8a7a")
 
 # Cesty
 BASE_DIR = settings.BASE_DIR
-LOGO_PATH = os.path.join(BASE_DIR, 'static', 'images', 'logo.png')
-FONTS_DIR = os.path.join(BASE_DIR, 'static', 'fonts')
+LOGO_PATH = os.path.join(BASE_DIR, "static", "images", "logo.png")
+FONTS_DIR = os.path.join(BASE_DIR, "static", "fonts")
 
 # Registrácia EB Garamond fontov
-pdfmetrics.registerFont(TTFont('EBGaramond', os.path.join(FONTS_DIR, 'EBGaramond-Regular.ttf')))
-pdfmetrics.registerFont(TTFont('EBGaramond-Bold', os.path.join(FONTS_DIR, 'EBGaramond-Bold.ttf')))
-pdfmetrics.registerFont(TTFont('EBGaramond-Italic', os.path.join(FONTS_DIR, 'EBGaramond-Italic.ttf')))
-pdfmetrics.registerFont(TTFont('EBGaramond-SemiBold', os.path.join(FONTS_DIR, 'EBGaramond-SemiBold.ttf')))
-pdfmetrics.registerFont(TTFont('EBGaramond-Medium', os.path.join(FONTS_DIR, 'EBGaramond-Medium.ttf')))
+pdfmetrics.registerFont(TTFont("EBGaramond", os.path.join(FONTS_DIR, "EBGaramond-Regular.ttf")))
+pdfmetrics.registerFont(TTFont("EBGaramond-Bold", os.path.join(FONTS_DIR, "EBGaramond-Bold.ttf")))
+pdfmetrics.registerFont(TTFont("EBGaramond-Italic", os.path.join(FONTS_DIR, "EBGaramond-Italic.ttf")))
+pdfmetrics.registerFont(TTFont("EBGaramond-SemiBold", os.path.join(FONTS_DIR, "EBGaramond-SemiBold.ttf")))
+pdfmetrics.registerFont(TTFont("EBGaramond-Medium", os.path.join(FONTS_DIR, "EBGaramond-Medium.ttf")))
+
+COLOR_LABELS = {
+    "ruzova": "Rose / Ružová",
+    "cervena": "Rouge / Červená",
+    "cierna": "Noir / Čierna",
+    "seda": "Gris / Sivá",
+    "biela": "Blanc / Biela",
+    "zelena": "Vert / Zelená",
+    "oranzova": "Orange / Oranžová",
+}
+
+FINISH_LABELS = {
+    "open_frame": "Sans fond",
+    "with_background": "Avec fond",
+}
+
+
+def _format_item_label(item):
+    parts = [item.product.name]
+    extras = []
+    if item.color:
+        extras.append(COLOR_LABELS.get(item.color, item.color))
+    if item.finish:
+        extras.append(FINISH_LABELS.get(item.finish, item.finish))
+    if extras:
+        parts.append(f"[{', '.join(extras)}]")
+    return " ".join(parts)
 
 
 def generate_invoice(order):
@@ -58,7 +84,7 @@ def generate_invoice(order):
             logo = ImageReader(LOGO_PATH)
             pdf.drawImage(logo, 40, height - 95, width=70, height=70, preserveAspectRatio=True)
             text_x = 125
-        except:
+        except Exception:
             text_x = 40
     else:
         text_x = 40
@@ -98,14 +124,14 @@ def generate_invoice(order):
 
     pdf.setFillColor(GREY)
     pdf.setFont("EBGaramond", 12)
-    
+
     info_lines = [
         ("Numéro de commande :", f"{order.order_number}"),
         ("Date :", f"{order.created.strftime('%d.%m.%Y')}"),
         ("Statut :", f"{order.status.upper()}"),
         ("Paiement :", f"{order.payment_method}"),
     ]
-    
+
     for label, value in info_lines:
         pdf.drawString(40, y, label)
         pdf.setFillColor(WHITE)
@@ -126,7 +152,7 @@ def generate_invoice(order):
 
     pdf.setFillColor(GREY)
     pdf.setFont("EBGaramond", 12)
-    
+
     customer_lines = [
         f"{order.first_name} {order.last_name}",
         order.address or "",
@@ -188,15 +214,16 @@ def generate_invoice(order):
     pdf.setFont("EBGaramond", 11)
 
     for item in order.items.all():
-        pdf.drawString(40, y, item.product.name[:35])
+        label = _format_item_label(item)
+        pdf.drawString(40, y, label[:52])
         pdf.drawRightString(width - 180, y, str(item.quantity))
         pdf.drawRightString(width - 120, y, f"EUR {item.price}")
         pdf.setFillColor(GOLD)
         pdf.drawRightString(width - 40, y, f"EUR {item.get_total()}")
         pdf.setFillColor(GREY)
         y -= 20
-        
-        pdf.setStrokeColor(HexColor('#2a1a1a'))
+
+        pdf.setStrokeColor(HexColor("#2a1a1a"))
         pdf.setLineWidth(0.1)
         pdf.line(40, y + 8, width - 40, y + 8)
 
@@ -225,18 +252,17 @@ def generate_invoice(order):
     pdf.setFillColor(GREY)
     pdf.setFont("EBGaramond-Italic", 11)
     pdf.drawString(40, 58, "Merci de soutenir Velvet Creature.")
-    
+
     pdf.setFillColor(GOLD)
     pdf.setFont("EBGaramond-SemiBold", 12)
     pdf.drawString(40, 40, "Velvet Creature by Lubma3D")
-    
+
     pdf.setFillColor(GREY)
     pdf.setFont("EBGaramond", 9)
     pdf.drawRightString(width - 40, 40, "www.velvetcreature.fr")
 
     pdf.save()
     return response
-
 
 
 def generate_invoice_bytes(order):
@@ -260,7 +286,7 @@ def generate_invoice_bytes(order):
             logo = ImageReader(LOGO_PATH)
             pdf.drawImage(logo, 40, height - 95, width=70, height=70, preserveAspectRatio=True)
             text_x = 125
-        except:
+        except Exception:
             text_x = 40
     else:
         text_x = 40
@@ -294,7 +320,7 @@ def generate_invoice_bytes(order):
     pdf.setFillColor(GREY)
     pdf.setFont("EBGaramond", 11)
     for item in order.items.all():
-        pdf.drawString(40, y, f"{item.product.name} x{item.quantity}")
+        pdf.drawString(40, y, f"{_format_item_label(item)[:65]} x{item.quantity}")
         y -= 20
 
     pdf.save()

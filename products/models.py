@@ -10,7 +10,6 @@ class Category(models.Model):
         return self.name
 
 
-
 class Product(models.Model):
     # ==========================================
     # BASIC
@@ -26,7 +25,6 @@ class Product(models.Model):
         blank=True
     )
 
-
     # ==========================================
     # IMAGE
     # ==========================================
@@ -35,7 +33,6 @@ class Product(models.Model):
         blank=True,
         null=True
     )
-
 
     # ==========================================
     # PRODUCT INFO
@@ -61,9 +58,8 @@ class Product(models.Model):
         default=0
     )
 
-
     # ==========================================
-    # PRICE
+    # PRICE & VARIANTS
     # ==========================================
     price = models.DecimalField(
         max_digits=10,
@@ -77,6 +73,12 @@ class Product(models.Model):
     featured = models.BooleanField(
         default=False
     )
+
+    has_color_options = models.BooleanField(
+        default=False,
+        verbose_name="Has Color & Background Options"
+    )
+
     video_url = models.URLField(
         blank=True,
         null=True,
@@ -93,14 +95,12 @@ class Product(models.Model):
         blank=True
     )
 
-
     # ==========================================
     # DATES
     # ==========================================
     created = models.DateTimeField(
         auto_now_add=True
     )
-
 
     # ==========================================
     # STRING
@@ -109,8 +109,7 @@ class Product(models.Model):
         return self.name
 
     def get_absolute_url(self):
-            return reverse('product_detail', kwargs={'slug': self.slug})
-
+        return reverse("product_detail", kwargs={"slug": self.slug})
 
 
 # ==================================================
@@ -125,24 +124,18 @@ class ProductImage(models.Model):
         on_delete=models.CASCADE
     )
 
-
     image = models.ImageField(
         upload_to="products/gallery/"
     )
-
 
     alt_text = models.CharField(
         max_length=200,
         blank=True
     )
 
-
     created = models.DateTimeField(
         auto_now_add=True
     )
 
-
     def __str__(self):
         return f"{self.product.name} image"
-
-

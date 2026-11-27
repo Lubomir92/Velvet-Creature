@@ -3,7 +3,7 @@
 
 
 {% block title %}
-Order #{{ order.id }}
+Order #{{ order.order_number }}
 {% endblock %}
 
 
@@ -108,7 +108,7 @@ Order #{{ order.id }}
     
     {% if order.shipping_method %}
     <div class="info-row">
-        <span>{% trans "Shipping" %}:</span>
+        <span>{% trans "Shipping method" %}:</span>
         <span>{{ order.shipping_method.logo }} {{ order.shipping_method.name }} (€{{ order.shipping_price }})</span>
     </div>
     {% endif %}
@@ -122,6 +122,25 @@ Order #{{ order.id }}
     <div class="item-row">
         <div>
             <strong>{{ item.product.name }}</strong>
+            {% if item.color or item.finish %}
+            <div class="variant-info" style="margin-top: 4px; font-size: 13px; color: #d4af37;">
+                {% if item.finish == 'open_frame' %}
+                    ✨ {% if LANGUAGE_CODE == 'fr' %}Cadre transparent / ouvert{% elif LANGUAGE_CODE == 'sk' %}Priehľadný / otvorený rám{% else %}Transparent / open frame{% endif %}
+                {% else %}
+                    🎨 {% if LANGUAGE_CODE == 'fr' %}Couleur{% elif LANGUAGE_CODE == 'sk' %}Farba{% else %}Color{% endif %}: 
+                    <strong>
+                        {% if item.color == 'ruzova' %}{% if LANGUAGE_CODE == 'fr' %}Rose{% elif LANGUAGE_CODE == 'sk' %}Ružová{% else %}Pink{% endif %}
+                        {% elif item.color == 'cervena' %}{% if LANGUAGE_CODE == 'fr' %}Rouge{% elif LANGUAGE_CODE == 'sk' %}Červená{% else %}Red{% endif %}
+                        {% elif item.color == 'cierna' %}{% if LANGUAGE_CODE == 'fr' %}Noir{% elif LANGUAGE_CODE == 'sk' %}Čierna{% else %}Black{% endif %}
+                        {% elif item.color == 'seda' %}{% if LANGUAGE_CODE == 'fr' %}Gris{% elif LANGUAGE_CODE == 'sk' %}Sivá{% else %}Grey{% endif %}
+                        {% elif item.color == 'biela' %}{% if LANGUAGE_CODE == 'fr' %}Blanc{% elif LANGUAGE_CODE == 'sk' %}Biela{% else %}White{% endif %}
+                        {% elif item.color == 'zelena' %}{% if LANGUAGE_CODE == 'fr' %}Vert{% elif LANGUAGE_CODE == 'sk' %}Zelená{% else %}Green{% endif %}
+                        {% elif item.color == 'oranzova' %}{% if LANGUAGE_CODE == 'fr' %}Orange{% elif LANGUAGE_CODE == 'sk' %}Oranžová{% else %}Orange{% endif %}
+                        {% else %}{{ item.color }}{% endif %}
+                    </strong>
+                {% endif %}
+            </div>
+            {% endif %}
             <p class="muted">{{ item.quantity }} × €{{ item.price }}</p>
         </div>
         <strong class="price">€{{ item.get_total }}</strong>
@@ -172,240 +191,4 @@ Order #{{ order.id }}
 <div class="card">
     <h3>🚚 {% if LANGUAGE_CODE == 'fr' %}Informations de livraison{% elif LANGUAGE_CODE == 'sk' %}Informácie o doprave{% else %}Shipping information{% endif %}</h3>
     
-    <div class="info-row">
-        <span>{% trans "Carrier" %}:</span>
-        <strong>{{ order.carrier }}</strong>
-    </div>
-    
-    <div class="info-row">
-        <span>{% trans "Tracking" %}:</span>
-        <strong>{{ order.tracking_number }}</strong>
-    </div>
-    
-    {% if order.carrier == "Packeta" %}
-    <a class="btn btn-gold" href="https://tracking.packeta.com/" target="_blank">📦 {% trans "Track package" %}</a>
-    {% elif order.carrier == "GLS" %}
-    <a class="btn btn-gold" href="https://gls-group.com/" target="_blank">📦 {% trans "Track package" %}</a>
-    {% elif order.carrier == "DPD" %}
-    <a class="btn btn-gold" href="https://www.dpd.com/" target="_blank">📦 {% trans "Track package" %}</a>
-    {% endif %}
-</div>
-{% endif %}
-
-<!-- DOWNLOAD INVOICE -->
-<a href="{% url 'invoice' order.id %}" class="btn btn-gold full-width">
-    📄 {% trans "Download Invoice PDF" %}
-</a>
-
-</div>
-
-</div>
-
-
-
-</div>
-
-
-<style>
-<!-- ORDER INFORMATION -->
-<div class="card">
-    <h3>ℹ️ {% if LANGUAGE_CODE == 'fr' %}Informations de commande{% elif LANGUAGE_CODE == 'sk' %}Informácie o objednávke{% else %}Order information{% endif %}</h3>
-    
-    <div class="info-row">
-        <span>{% if LANGUAGE_CODE == 'fr' %}Statut{% elif LANGUAGE_CODE == 'sk' %}Stav{% else %}Status{% endif %}:</span>
-        <strong class="status-{{ order.status }}">{{ order.get_status_display }}</strong>
-    </div>
-    
-    <div class="info-row">
-        <span>{% trans "Subtotal" %}:</span>
-        <span>{{ order.total_price|add:order.shipping_price|floatformat:2 }} €</span>
-    </div>
-    
-    {% if order.shipping_price > 0 %}
-    <div class="info-row">
-        <span>{% trans "Shipping" %}:</span>
-        <span>{{ order.shipping_price }} €</span>
-    </div>
-    {% endif %}
-    
-    <div class="info-row">
-        <span>{% trans "Total" %}:</span>
-        <strong class="price">€{{ order.total_price }}</strong>
-    </div>
-    
-    <div class="info-row">
-        <span>{% if LANGUAGE_CODE == 'fr' %}Date{% elif LANGUAGE_CODE == 'sk' %}Dátum{% else %}Date{% endif %}:</span>
-        <span>{{ order.created|date:"d.m.Y H:i" }}</span>
-    </div>
-    
-    <div class="info-row">
-        <span>{% trans "Payment" %}:</span>
-        <span>{{ order.payment_method }}</span>
-    </div>
-    
-    {% if order.shipping_method %}
-    <div class="info-row">
-        <span>{% trans "Shipping method" %}:</span>
-        <span>{{ order.shipping_method.logo }} {{ order.shipping_method.name }}</span>
-    </div>
-    {% endif %}
-</div>
-/* PROGRESS TRACKER */
-.progress-wrapper {
-    overflow-x: auto;
-    padding: 10px 0;
-}
-
-.order-progress {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    min-width: 500px;
-}
-
-.step {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 4px;
-    opacity: 0.3;
-    transition: all 0.3s;
-}
-
-.step.active {
-    opacity: 1;
-}
-
-.step span {
-    font-size: 20px;
-    width: 38px;
-    height: 38px;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: rgba(255,255,255,0.03);
-    border: 2px solid rgba(255,255,255,0.1);
-}
-
-.step.active span {
-    border-color: #d4af37;
-    background: rgba(212, 175, 55, 0.1);
-    box-shadow: 0 0 15px rgba(212, 175, 55, 0.2);
-}
-
-.step small {
-    color: #8a8a7a;
-    font-size: 9px;
-    text-align: center;
-    max-width: 55px;
-    word-wrap: break-word;
-    line-height: 1.2;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-}
-
-.line {
-    flex: 1;
-    height: 2px;
-    background: rgba(255,255,255,0.05);
-    margin: 0 3px;
-    margin-bottom: 18px;
-}
-
-.line.active {
-    background: #d4af37;
-    box-shadow: 0 0 8px rgba(212, 175, 55, 0.3);
-}
-
-/* INFO ROWS */
-.info-row {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 10px 0;
-    border-bottom: 1px solid rgba(255,255,255,0.04);
-    color: #b0a080;
-    font-size: 14px;
-}
-
-.info-row:last-child {
-    border-bottom: none;
-}
-
-.info-row strong {
-    color: #e0d7c0;
-}
-
-.price {
-    color: #d4af37 !important;
-    font-size: 18px;
-}
-
-/* STATUS COLORS */
-.status-pending { color: #ffa500; }
-.status-paid { color: #4285f4; }
-.status-processing { color: #b482ff; }
-.status-shipped { color: #4caf50; }
-.status-delivered { color: #00c000; }
-
-/* ITEMS */
-.item-row {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 15px 0;
-    border-bottom: 1px solid rgba(212, 175, 55, 0.08);
-}
-
-.item-row:last-child {
-    border-bottom: none;
-}
-
-.item-row strong {
-    color: #e0d7c0;
-}
-
-.muted {
-    color: #8a8a7a;
-    font-size: 13px;
-    margin-top: 3px;
-}
-
-/* BUTTONS */
-.btn-gold {
-    display: inline-block;
-    padding: 12px 20px;
-    background: linear-gradient(135deg, #8b6914, #d4af37);
-    color: #0a0a0a;
-    border: none;
-    border-radius: 10px;
-    font-weight: 700;
-    font-size: 14px;
-    text-decoration: none;
-    cursor: pointer;
-    transition: all 0.3s;
-    margin-top: 10px;
-}
-
-.btn-gold:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 8px 25px rgba(212, 175, 55, 0.4);
-}
-
-.full-width {
-    display: block;
-    width: 100%;
-    text-align: center;
-    box-sizing: border-box;
-}
-
-@media (max-width: 768px) {
-    .order-grid {
-        grid-template-columns: 1fr;
-    }
-}
-</style>
-
-{% endblock %}
+    <div class
