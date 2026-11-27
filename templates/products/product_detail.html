@@ -439,19 +439,18 @@ function addToCartCustom(productId) {
     fetch(`/cart/add/${productId}/?color=${encodeURIComponent(selectedColor)}&finish=${encodeURIComponent(finish)}`)
         .then(res => res.json())
         .then(data => {
-            if (data.success) {
-                if (typeof updateCartBadge === "function") {
-                    updateCartBadge(data.cart_count, data.cart_total);
-                }
-                if (typeof openCartDrawer === "function") {
-                    openCartDrawer();
-                } else if (typeof toggleCartDrawer === "function") {
-                    toggleCartDrawer(true);
-                } else {
-                    location.reload();
-                }
-            } else if (data.message) {
-                alert(data.message);
+            if (!data.success) {
+                if (data.message) alert(data.message);
+                return;
+            }
+            if (typeof updateBadge === "function") {
+                updateBadge(data.cart_count);
+            }
+            if (typeof refreshDrawer === "function") {
+                refreshDrawer();
+            }
+            if (typeof openCart === "function") {
+                openCart();
             }
         });
 }
