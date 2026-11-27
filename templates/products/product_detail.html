@@ -443,7 +443,13 @@ function addToCartCustom(productId) {
                 if (typeof updateCartBadge === "function") {
                     updateCartBadge(data.cart_count, data.cart_total);
                 }
-                location.reload();
+                if (typeof openCartDrawer === "function") {
+                    openCartDrawer();
+                } else if (typeof toggleCartDrawer === "function") {
+                    toggleCartDrawer(true);
+                } else {
+                    location.reload();
+                }
             } else if (data.message) {
                 alert(data.message);
             }
